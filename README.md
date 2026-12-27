@@ -4,7 +4,7 @@
 
 Meet Max. Max thinks 0.35 is bigger than 0.8, "because 35 is bigger than 8", and still scores 6/6 on an ordinary decimals quiz. Question Max, find the hidden rule, then catch Max out.
 
-**[Play it now](https://mynameisprem-pj.github.io/falsework/)**
+**[Play it now](https://falsework-quiz.vercel.app/)**
 
 ## Run it
 
