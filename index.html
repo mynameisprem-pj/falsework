@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Falsework math mystery</title>
+<meta name="claude:search" content="A daily math mystery game. A drawn creature answers any question you ask, but follows a hidden wrong rule. The player asks questions, names the rule and catches the creature out in as few questions as possible, then shares the result. Teachers can paste a quiz and see which creatures would pass it with wrong thinking. Bright flat colours, big cartoon characters. Like Wordle or a detective game for math misconceptions.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#play" aria-label="Falsework, home">
+    <svg viewBox="0 0 44 32" width="40" height="29" aria-hidden="true"><path d="M3 31V22a19 19 0 0 1 38 0v9" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="16" cy="22" r="4" fill="currentColor"/><circle cx="28" cy="22" r="4" fill="currentColor"/></svg>
+    Falsework</a>
+  <nav aria-label="Main"><a href="#play">Today</a><a href="#cases">Cases</a><a href="#teachers">Teachers</a></nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<p id="live" class="sr" aria-live="polite"></p>
+<script src="engine.js"></script>
+<script src="results.js"></script>
+<script src="creatures.js"></script>
+<script src="pictures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
