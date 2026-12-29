@@ -1,6 +1,6 @@
 # Falsework
 
-**A daily math mystery. You ask the questions, and work out why the answers are wrong.**
+**A learning game where you ask the questions, and work out why the answers are wrong.**
 
 Meet Max. Max thinks 0.35 is bigger than 0.8, "because 35 is bigger than 8", and still scores 6/6 on an ordinary decimals quiz. Question Max, find the hidden rule, then catch Max out.
 
@@ -12,14 +12,19 @@ Open `index.html` in a browser. There is nothing to install, no server, no accou
 
 ## What it does
 
-| Page | What happens |
-| --- | --- |
-| Today | A daily mystery creature. Ask questions, name its rule, catch it out in as few questions as possible. |
-| Cases | All 24 creatures, one for each misconception. |
-| Teachers | Paste a quiz and see which creatures pass it with wrong thinking. Fix it in one click. Group a class by how students think. |
-| Test my own thinking | About five adaptive questions find the creature that thinks like you. |
+**Nine worlds**, with 42 creatures that each follow one common misconception: comparing decimals, comparing fractions, order of operations, negative numbers, column subtraction, percentages, equations, falling objects (physics) and past tense (grammar).
 
-Five topics and 24 misconceptions: comparing decimals, comparing fractions, order of operations, negative numbers and column subtraction.
+**Five stages in each world**, and each one plays differently:
+
+| Stage | What you do |
+| --- | --- |
+| Build | Make something that hits a goal, with a picture of whatever you type |
+| Mystery | Question a creature, name its rule and catch it out |
+| Impostor | Three creatures answer the same question. Only one thinks straight |
+| Teach | Pick the question that will change a creature's mind |
+| Boss | Find two wrong rules hidden in one creature |
+
+There's also a new **daily mystery**, a **Teachers** page (paste a quiz, see which creatures pass it with wrong thinking, and fix it in one click) and **Test my own thinking**, which finds the creature that thinks like you.
 
 ## How it works
 
@@ -29,7 +34,7 @@ Every misconception is a small function that takes a question and returns the an
 - **Repair:** a greedy search swaps in the question that exposes the most, and stops when no swap helps. If the quiz is too short to catch everything, it adds questions.
 - **Diagnosis:** a Bayesian model covers sound thinking, each misconception, and "something else", with a 10% slip rate. The next question is the one expected to remove the most uncertainty.
 
-`engine.js` holds the rules and algorithms, `creatures.js` the cast, `pictures.js` the explanations and `app.js` the game and pages. To add a misconception, add one entry with a `run` function to a topic in `engine.js` and a name in `creatures.js`.
+`engine.js` holds the rules and algorithms, `creatures.js` the cast, `pictures.js` the explanations, `worlds.js` the map and stages, and `app.js` the daily game and other pages. To add a misconception, add one entry with a `run` function to a topic in `engine.js` and a name in `creatures.js`.
 
 ## Test and reproduce
 
@@ -41,11 +46,11 @@ node --test test.js
 node bench.js
 ```
 
-The second command reruns the simulation study and rewrites `results.js`, which the Evidence page reads. It takes about 30 seconds.
+The second command reruns the simulation study and rewrites `results.js`, which the Evidence page reads. It takes about 15 seconds.
 
 ## Limits
 
-Daily cases repeat after 24 days.
+Daily cases repeat after 42 days. Progress is saved in one browser only.
 
 All results come from simulated students and computer-made quizzes. No classroom trial has been run. See the Evidence page for details.
 
