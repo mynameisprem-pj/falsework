@@ -102,6 +102,36 @@
   const signed = f => it => { const v = f(it); return String((v === undefined ? plain(it) : v) + 0); };
   const par = n => (n < 0 ? `(${n})` : String(n));
 
+  // ---------- percentages ----------
+  // `amount(now, start, p)` is how much one step changes the number.
+  const percent = (of, amount, finish) => it => {
+    if (it.p) return show(of(it));
+    let now = rat(it.n), last = null;
+    for (const [sign, p] of it.steps) { last = amount(now, it.n, p); now = calc(now, sign, last); }
+    return show(finish ? finish(last) : now);
+  };
+  const share = ({ n, p }) => rat(n * p, 100);
+  const ofNow = (now, start, p) => rat(now[0] * p, now[1] * 100);
+
+  // ---------- equations: ax + b = c ----------
+  const solve = f => it => show(f(it));
+
+  // ---------- falling objects, no air ----------
+  const fall = f => it => pick(it, f(it.m[0], it.h[0], it.m[1], it.h[1]));
+
+  // ---------- past tense ----------
+  const IRREGULAR = Object.fromEntries(('go went,run ran,eat ate,see saw,take took,make made,think thought,bring brought,buy bought,catch caught,teach taught,' +
+    'swim swam,sing sang,drink drank,sink sank,begin began,sit sat,win won,swing swung,sting stung,dig dug,cut cut,put put,hit hit,let let,set set,shut shut,' +
+    'write wrote,drive drove,ride rode,give gave,come came,know knew,grow grew,fly flew,draw drew,sleep slept,keep kept,feel felt,leave left,find found,' +
+    'hold held,tell told,sell sold,stand stood,break broke,speak spoke,spend spent,build built').split(',').map(x => x.split(' ')));
+  const REGULAR = ('stop plan hop drop clap hug grab jog shop beg try cry carry study hurry copy reply fry play stay enjoy bake dance love smile close like ' +
+    'walk jump talk help want need paint start wait add visit open').split(' ');
+  const VERBS = [...Object.keys(IRREGULAR), ...REGULAR];
+  const shortVowel = v => /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v);
+  const addEd = v => (v.endsWith('e') ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : shortVowel(v) ? v + v.slice(-1) + 'ed' : v + 'ed');
+  const past = v => IRREGULAR[v] || addEd(v);
+  const verb = f => ({ text }) => f(text) || past(text);
+
   // ---------- topics ----------
   const TOPICS = {
     decimals: {
@@ -298,6 +328,129 @@
         const z = big && r() < 0.35 ? Math.floor(a / 100) * 100 + (a % 10) : r() < 0.15 ? Math.floor(a / 10) * 10 : a;
         return `${z} - ${int(r, 11, Math.max(12, z - 1))}`;
       }
+    },
+
+    percentages: {
+      name: 'Percentages', kind: 'number', ask: 'Work out', example: '100 + 50% - 50%', intro: 'Percents? Easy. Try me!',
+      sample: ['10% of 50', '100 + 20%', '10% of 200', '100 - 30%', '10% of 80', '100 + 5%'],
+      parse(s) {
+        const t = clean(s); let m = t.match(/^([1-9]\d{0,2})\s*%\s*of\s*([1-9]\d{0,4})$/i);
+        if (m) return { p: +m[1], n: +m[2], text: `${+m[1]}% of ${+m[2]}` };
+        m = t.match(/^([1-9]\d{0,4})((?:\s*[-+]\s*[1-9]\d{0,2}\s*%){1,3})$/);
+        if (!m) return null;
+        const steps = [...m[2].matchAll(/([-+])\s*(\d+)/g)].map(x => [x[1], +x[2]]);
+        return { n: +m[1], steps, text: `${+m[1]}${steps.map(([a, p]) => ` ${a} ${p}%`).join('')}` };
+      },
+      truth: percent(share, ofNow),
+      rules: [
+        { id: 'plain', name: 'Adds the percent like a plain number', belief: '50 + 20% is 70, because 50 and 20 make 70.',
+          why: 'It gives the right answer whenever you start from 100.', teach: 'Find 20% of 50 first, then add it.',
+          run: percent(share, (now, start, p) => rat(p)) },
+        { id: 'divide', name: 'Divides by the percent', belief: '20% of 60 is 3, because 10% means divide by 10, so 20% means divide by 20.',
+          why: 'It works perfectly for 10%.', teach: 'Find 10% and double it. Is 20% bigger or smaller than 10%?',
+          run: percent(({ n, p }) => rat(n, p), (now, start, p) => rat(now[0], now[1] * p)) },
+        { id: 'start', name: 'Always goes back to the starting number', belief: '100 + 50% - 50% is 100, because up and down cancel out.',
+          why: 'Adding 50 and taking away 50 really does cancel out.', teach: 'Stop after the first change. What is 50% of the new number?',
+          run: percent(share, (now, start, p) => rat(start * p, 100)) },
+        { id: 'part', name: 'Gives the change, not the result', belief: '80 - 25% is 20, because 25% of 80 is 20.',
+          why: 'Finding the part feels like finishing the question.', teach: 'A coat costs 80 dollars with 25% off. What do you pay?',
+          run: percent(share, ofNow, last => last) },
+        { id: 'itself', name: 'Thinks the percent is the answer', belief: '20% of 60 is 20, because it says 20.',
+          why: 'It is true when the whole is 100.', teach: 'Shade 20% of a short bar and of a long bar.',
+          run: percent(({ p }) => rat(p), ofNow) }
+      ],
+      make(r) {
+        const n = [20, 40, 50, 60, 80, 100, 200, 300, 400][int(r, 0, 8)], p = () => [5, 10, 20, 25, 30, 40, 50][int(r, 0, 6)], o = () => '+-'[int(r, 0, 1)], k = r();
+        return k < 0.4 ? `${p()}% of ${n}` : k < 0.65 ? `${n} ${o()} ${p()}%` : `${n} ${o()} ${p()}% ${o()} ${p()}%`;
+      },
+      keep: a => /^\d+$/.test(a[0]) && a.every(x => /^-?\d+(\/\d)?$/.test(x))
+    },
+
+    equations: {
+      name: 'Equations', kind: 'number', ask: 'Find x', example: '2x + 3 = 11', intro: 'Hide a number in x. I’ll find it!',
+      sample: ['x + 4 = 9', '2x = 4', 'x + 7 = 15', 'x - 3 = 5', 'x + 1 = 6', 'x - 2 = 8'],
+      parse(s) {
+        const m = clean(s).replace(/\s/g, '').match(/^(\d{0,2})[x×](?:([-+])(\d{1,3}))?=(-?\d{1,4})$/i);
+        if (!m || m[1] === '0' || m[1] === '00') return null;
+        const a = +(m[1] || 1), b = m[3] ? +(m[2] + m[3]) : 0, c = +m[4];
+        return { a, b, c, text: `${a === 1 ? '' : a}x${b ? ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : ''} = ${c}` };
+      },
+      truth: solve(({ a, b, c }) => rat(c - b, a)),
+      rules: [
+        { id: 'sign', name: 'Moves a number but keeps its sign', belief: '2x + 3 = 11 becomes 2x = 14. Just move the 3 across.',
+          why: '“Move it to the other side” leaves out the important part: undo it.', teach: 'Take 3 from both sides of a balance.',
+          run: solve(({ a, b, c }) => rat(c + b, a)) },
+        { id: 'minus', name: 'Subtracts instead of dividing', belief: '3x = 12, so x is 9. Take the 3 away.',
+          why: 'It mixes up 3x with 3 + x.', teach: 'Write 3x as x + x + x.',
+          run: solve(({ a, b, c }) => (a === 1 ? rat(c - b) : rat(c - b - a))) },
+        { id: 'half', name: 'Divides only one side’s number', belief: '2x + 4 = 10 becomes x + 4 = 5. Halve the 10.',
+          why: 'It does the same thing to both sides, but not to everything there.', teach: 'Share both sides into 2 equal groups, the 4 as well.',
+          run: solve(({ a, b, c }) => rat(c - a * b, a)) },
+        { id: 'join', name: 'Squashes x and numbers together', belief: '2x + 3 is 5x, because 2 and 3 make 5.',
+          why: 'An answer with a plus sign in it looks unfinished.', teach: '2 bags and 3 loose apples. Is that 5 bags?',
+          run: solve(({ a, b, c }) => (b ? rat(c, a + b) : rat(c, a))) }
+      ],
+      make(r) {
+        const a = r() < 0.15 ? 1 : int(r, 2, 6), x = int(r, 1, 12), b = r() < 0.15 ? 0 : int(r, 1, 12) * (r() < 0.6 ? 1 : -1);
+        return `${a === 1 ? '' : a}x${b ? ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : ''} = ${a * x + b}`;
+      },
+      keep: a => a.every(x => /^-?\d+(\/\d)?$/.test(x))
+    },
+
+    falling: {
+      name: 'Falling objects', kind: 'compare', ask: 'No air. Which lands first?', example: '5kg 10m or 1kg 10m', thing: 'physics', same: 'They land together!', long: 22,
+      intro: 'No air here. Drop two things, like 5kg from 10m!',
+      sample: ['5kg 5m or 1kg 10m', '10kg 5m or 2kg 20m', '5kg 10m or 2kg 40m', '20kg 10m or 10kg 20m', '2kg 5m or 1kg 40m', '50kg 5m or 20kg 10m'],
+      parse(s) {
+        const p = clean(s).split(SPLIT).filter(Boolean).map(x => x.match(/^([1-9]\d{0,3})\s*kg\s*(?:at|from)?\s*([1-9]\d{0,3})\s*m$/i));
+        if (p.length !== 2 || p.includes(null)) return null;
+        const [a, b] = p.map(m => `${+m[1]}kg ${+m[2]}m`);
+        return a === b ? null : { a, b, m: p.map(x => +x[1]), h: p.map(x => +x[2]), text: `${a} or ${b}` };
+      },
+      truth: fall((m, h, n, k) => k - h),
+      rules: [
+        { id: 'heavy', name: 'Heavier always lands first', belief: 'The heavy one lands first, because gravity pulls it harder.',
+          why: 'Gravity does pull it harder, but a heavier thing is also harder to get moving.', teach: 'Drop a book with a sheet of paper lying on top of it.',
+          run: fall((m, h, n, k) => m - n || k - h) },
+        { id: 'light', name: 'Lighter always lands first', belief: 'The light one lands first, because light things are quick.',
+          why: 'Light things are easier to throw and push.', teach: 'Drop a coin and an eraser together and listen.',
+          run: fall((m, h, n, k) => n - m || k - h) },
+        { id: 'high', name: 'Higher lands first', belief: 'The one from higher up lands first, because it gets faster.',
+          why: 'It does reach a higher speed, but it also has further to go.', teach: 'Start a ball at the top and one halfway down.',
+          run: fall((m, h, n, k) => h - k) },
+        { id: 'tie', name: 'Uses weight to break a tie', belief: 'From the same height, the heavy one wins.',
+          why: 'With air, a feather really does lose to a stone.', teach: 'Watch the hammer and feather dropped on the Moon in 1971.',
+          run: fall((m, h, n, k) => k - h || m - n) }
+      ],
+      make(r) {
+        const m = () => [1, 2, 5, 10, 20, 50][int(r, 0, 5)], h = () => [5, 10, 20, 40][int(r, 0, 3)], k = h();
+        return `${m()}kg ${k}m or ${m()}kg ${r() < 0.35 ? k : h()}m`;
+      }
+    },
+
+    verbs: {
+      name: 'Past tense', kind: 'word', ask: 'Yesterday I…', example: 'jump', thing: 'grammar', intro: 'Give me a verb. I’ll put it in the past!',
+      sample: ['walk', 'play', 'jump', 'bake', 'help', 'open'],
+      parse(s) { const v = clean(s).toLowerCase().replace(/^to /, ''); return VERBS.includes(v) ? { text: v } : null; },
+      truth: verb(() => null),
+      rules: [
+        { id: 'ed', name: 'Every verb gets -ed', belief: 'Yesterday I goed home. Past means -ed.',
+          why: 'It is the main rule of English, and it works for thousands of verbs.', teach: 'Tell a story about yesterday using go, eat and see.',
+          run: verb(addEd) },
+        { id: 'single', name: 'Never doubles the last letter', belief: 'The bus stoped. Just add -ed.',
+          why: 'Most verbs do just add -ed.', teach: 'Read “hoped” and “hopped” aloud.',
+          run: verb(v => (!IRREGULAR[v] && shortVowel(v) ? v + 'ed' : null)) },
+        { id: 'why', name: 'Keeps the y', belief: 'I tryed hard. The y stays.',
+          why: 'The y does stay in “played”.', teach: 'Sort play, cry, stay and carry by the letter before the y.',
+          run: verb(v => (!IRREGULAR[v] && /[^aeiou]y$/.test(v) ? v + 'ed' : null)) },
+        { id: 'ang', name: 'Turns every i into a', belief: 'She brang a cake, like sing and sang.',
+          why: 'Sing, swim, sink and sit all work this way.', teach: 'Make a family of verbs that rhyme with “thought”.',
+          run: verb(v => (/^[^aeiou]*i[^aeiou]+$/.test(v) ? v.replace('i', 'a') : null)) },
+        { id: 'same', name: 'Leaves verbs ending in t or d alone', belief: 'Yesterday I want a snack. It already sounds past.',
+          why: 'Cut, put and hit really don’t change.', teach: 'Say “wanted” and clap each beat.',
+          run: verb(v => (/[td]$/.test(v) ? v : null)) }
+      ],
+      make: r => VERBS[int(r, 0, VERBS.length - 1)]
     }
   };
 

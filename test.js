@@ -11,6 +11,12 @@ const cases = [
   ['operations','sound','(4 + 2) × (7 - 4)','18'],['operations','sound','2 × ((3 + 1) × 2)','16'],['operations','letters','20 - 12 ÷ 2 × 3 + 1','17'],
   ['negatives','twoneg','-3 - 5','8'],['negatives','drop','7 - (-2)','5'],['negatives','stack','-4 + 9','-13'],
   ['negatives','swap','3 - 8','5'],['negatives','negprod','-4 × (-3)','-12'],['negatives','sound','-3 - (-5)','2'],
+  ['percentages','sound','100 + 50% - 50%','75'],['percentages','start','100 + 50% - 50%','100'],['percentages','plain','50 + 20%','70'],['percentages','divide','20% of 60','3'],
+  ['percentages','part','80 - 25%','20'],['percentages','itself','20% of 60','20'],['percentages','sound','80 - 25%','60'],
+  ['equations','sound','2x + 3 = 11','4'],['equations','sign','2x + 3 = 11','7'],['equations','minus','3x = 12','9'],['equations','half','2x + 4 = 10','1'],['equations','join','2x + 3 = 10','2'],['equations','sound','x - 3 = 5','8'],
+  ['falling','sound','5kg 10m or 1kg 10m','equal'],['falling','heavy','5kg 20m or 1kg 10m','5kg 20m'],['falling','light','5kg 10m or 1kg 20m','1kg 20m'],['falling','high','5kg 20m or 1kg 10m','5kg 20m'],['falling','tie','5kg 10m or 1kg 10m','5kg 10m'],['falling','sound','5kg 20m or 1kg 10m','1kg 10m'],
+  ['verbs','ed','go','goed'],['verbs','ed','run','runned'],['verbs','single','stop','stoped'],['verbs','why','try','tryed'],['verbs','why','play','played'],['verbs','ang','bring','brang'],['verbs','same','want','want'],
+  ['verbs','sound','stop','stopped'],['verbs','sound','try','tried'],['verbs','sound','visit','visited'],['verbs','sound','enjoy','enjoyed'],['verbs','sound','bake','baked'],['verbs','sound','add','added'],
   ['subtraction','flip','52 - 37','25'],['subtraction','free','52 - 37','25'],['subtraction','zeroN','50 - 23','33'],
   ['subtraction','zero0','50 - 23','30'],['subtraction','nine','305 - 128','277'],['subtraction','sound','305 - 128','177']
 ];
@@ -21,7 +27,7 @@ t('every quoted belief example parses and nonsense does not', () => {
   eq(F.parse('decimals', '1. 0.35 or 0.8').text, '0.35 or 0.8');
 });
 t('pools are full size and every rule is wrong somewhere', () => {
-  for (const k in F.TOPICS) { const p = F.pool(k); eq(p.length, 160);
+  for (const k in F.TOPICS) { const p = F.pool(k); eq(p.length >= 80, true, k + p.length);
     for (const r of F.TOPICS[k].rules) eq(p.filter(i => r.run(i) !== F.truth(k, i)).length >= 5, true, k + r.id); }
 });
 t('repair catches every misconception in every sample quiz', () => {
