@@ -1,7 +1,7 @@
 {
   const F = window.Falsework, T = F.TOPICS, CAST = window.CAST, creature = window.creature, app = document.getElementById('app');
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const D = s => esc(s).replace(/-/g, '−');
+  const D = s => esc(s).replace(/-(?!i?ed\b)/g, '−');
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const KEYS = Object.keys(CAST).filter(k => k !== 'sound');
   const pools = {}, pool = k => (pools[k] = pools[k] || F.pool(k));
@@ -179,7 +179,9 @@
   const view = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'play'; };
   function draw() {
     const open = [...document.querySelectorAll('details[open]')].map(d => d.id);
+    const f = document.activeElement?.closest?.('button[data-act]'), focus = f && `[data-act="${f.dataset.act}"][data-v="${f.dataset.v}"]`;
     app.innerHTML = VIEWS[view()]();
+    if (focus) app.querySelector(focus)?.focus({ preventScroll: true });
     document.body.classList.toggle('dark', ['worlds', 'cases'].includes(view()));
     open.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
     document.querySelectorAll('nav a').forEach(a => (a.hash.slice(1) === ({ world: 'worlds', stage: 'worlds', cases: 'worlds' }[view()] || (view() === 'play' && S.game.world ? 'worlds' : view())) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -218,6 +220,7 @@
     if (e.target.id === 'quiz') { S.quiz[S.topic] = e.target.value; delete S.before[S.topic]; const o = room(); document.getElementById('rt').textContent = o.title; document.getElementById('out').innerHTML = o.out; save(); }
     if (e.target.id === 'cls') { S.cls[S.topic] = e.target.value; document.getElementById('cout').innerHTML = groups(e.target.value, itemsOf(quizText())); save(); }
   });
+  addEventListener('keydown', e => { const v = { ArrowUp: 'up', ArrowDown: 'down' }[e.key], b = v && document.querySelector(`.steer [data-v=${v}]`); if (b) { e.preventDefault(); b.click(); } });
   // "Today" always means today's case, even after a practice case.
   document.querySelector('nav a').addEventListener('click', () => { if (S.game && !S.game.day) { S.game = null; if (view() === 'play') draw(); } });
   addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
@@ -225,6 +228,7 @@
     let old = d && d.topic ? d : null;
     if (!old) try { old = JSON.parse(localStorage.getItem('falsework-1')); } catch (e) { /* start fresh */ }
     if (old && T[old.topic]) S = { ...fresh(), ...old };
+    if (S.play && !S.play.v) S.play = null; // a stage saved by an older version
     draw();
   };
   window.claude?.hot?.snapshot?.(() => S);

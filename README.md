@@ -18,11 +18,13 @@ Open `index.html` in a browser. There is nothing to install, no server, no accou
 
 | Stage | What you do |
 | --- | --- |
-| Build | Make something that hits a goal, with a picture of whatever you type |
+| Mini-game | Different in every world: predict first, then watch what really happens. Each wrong choice is a trap set by a creature that thinks that way |
 | Mystery | Question a creature, name its rule and catch it out |
 | Impostor | Three creatures answer the same question. Only one thinks straight |
 | Teach | Pick the question that will change a creature's mind |
-| Boss | Find two wrong rules hidden in one creature |
+| Boss | It asks and you answer. Beat it, then name its secret rule |
+
+The nine mini-games: dig for treasure on a number line, bet on which tank is fuller, load a ship in the right order, steer a submarine, pay a pirate in coins, climb a mountain by percent, keep a balance level, drop two weights, and send verbs through a time machine.
 
 There's also a new **daily mystery**, a **Teachers** page (paste a quiz, see which creatures pass it with wrong thinking, and fix it in one click) and **Test my own thinking**, which finds the creature that thinks like you.
 
@@ -34,7 +36,7 @@ Every misconception is a small function that takes a question and returns the an
 - **Repair:** a greedy search swaps in the question that exposes the most, and stops when no swap helps. If the quiz is too short to catch everything, it adds questions.
 - **Diagnosis:** a Bayesian model covers sound thinking, each misconception, and "something else", with a 10% slip rate. The next question is the one expected to remove the most uncertainty.
 
-`engine.js` holds the rules and algorithms, `creatures.js` the cast, `pictures.js` the explanations, `worlds.js` the map and stages, and `app.js` the daily game and other pages. To add a misconception, add one entry with a `run` function to a topic in `engine.js` and a name in `creatures.js`.
+`engine.js` holds the rules and algorithms, `creatures.js` the cast, `pictures.js` the explanations, `games.js` the mini-games and boss battles, `worlds.js` the map and stages, and `app.js` the daily game and other pages. To add a misconception, add one entry with a `run` function to a topic in `engine.js` and a name in `creatures.js`.
 
 ## Test and reproduce
 
