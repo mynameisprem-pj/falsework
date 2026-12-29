@@ -2,7 +2,8 @@
 {
   const T = window.Falsework.TOPICS;
   const NAMES = ['Max', 'Lolo', 'Pip', 'Zuri', 'Penny', 'Bo', 'Olga', 'Tiny', 'Gus', 'Rio', 'Addy', 'Momo', 'Pem', 'Kiki',
-    'Dash', 'Nix', 'Stax', 'Flip', 'Vee', 'Bix', 'Owen', 'Zed', 'Nilo', 'Hex'];
+    'Dash', 'Nix', 'Stax', 'Flip', 'Vee', 'Bix', 'Owen', 'Zed', 'Nilo', 'Hex',
+    'Perry', 'Dot', 'Boomer', 'Slice', 'Cent', 'Exo', 'Yoyo', 'Wyatt', 'Quill', 'Tumble', 'Feather', 'Zoom', 'Rocky', 'Eddy', 'Hopper', 'Yara', 'Bing', 'Stew'];
   // stage colour, body colour
   const COLOURS = [['#ffd23f', '#2f57d9'], ['#8fd3ff', '#f0542d'], ['#ffb0c8', '#0b8577'], ['#86e3b8', '#d9367f'], ['#ff9c5b', '#43329b'], ['#cbbcff', '#c93a1e']];
   const BODIES = [
@@ -31,7 +32,7 @@
     n++;
   }
   // The one creature that thinks soundly.
-  cast.sound = { key: 'sound', name: 'Sage', stage: '#fff', body: '#1c1633', shape: 0, head: 3, eyes: 2, extra: 2, glasses: true };
+  cast.sound = { key: 'sound', name: 'Sage', stage: '#fff', body: '#8d2f73', shape: 0, head: 3, eyes: 2, extra: 2, glasses: true };
   let uid = 0;
   window.CAST = cast;
   window.creature = (key, mood = 'idle') => {
@@ -47,7 +48,7 @@
       caught: `<ellipse cx="120" cy="170" rx="13" ry="16" fill="${ink}"/>`,
       happy: `<path d="M80 150H160Q156 200 120 200T80 150Z" fill="${ink}"/><path d="M98 190Q120 172 142 190 132 200 120 200T98 190Z" fill="#ff7a8a"/>` }[mood];
     const tooth = c.tooth && mood !== 'caught' && mood !== 'think' ? `<path d="M${mood === 'idle' ? '108 168h13l-6 13Z' : '104 154h15v12h-15Z'}" fill="#fff"/>` : '';
-    const glasses = c.glasses && mood !== 'happy' ? `<g fill="none" stroke="${key === 'sound' ? '#ffd23f' : ink}" stroke-width="6">${xs.map(x => `<circle cx="${x}" cy="112" r="${R + 5}"/>`).join('')}</g>` : '';
+    const glasses = c.glasses && mood !== 'happy' ? `<g fill="none" stroke="${ink}" stroke-width="6">${xs.map(x => `<circle cx="${x}" cy="112" r="${R + 5}"/>`).join('')}</g>` : '';
     return `<svg class="mon ${mood}" viewBox="0 0 240 262" aria-hidden="true"><clipPath id="${id}"><path d="${BODIES[c.shape]}"/></clipPath>
       ${HEADS[c.head](c.body)}<path d="${BODIES[c.shape]}" fill="${c.body}"/>
       <g clip-path="url(#${id})"><g fill="#fff" opacity=".22">${EXTRAS[c.extra]()}</g><path d="M176 0H240V262H150Q206 150 176 0Z" fill="#000" opacity=".13"/></g>${eyes}${glasses}${mouth}${tooth}</svg>`;

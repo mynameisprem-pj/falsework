@@ -8,14 +8,14 @@
   const say = s => { document.getElementById('live').textContent = s; };
 
   // ---------- state: plain JSON, kept in this browser only ----------
-  const fresh = () => ({ topic: 'decimals', quiz: {}, before: {}, cls: {}, solved: {}, streak: { last: 0, n: 0 }, game: null, me: null, seat: null });
+  const fresh = () => ({ topic: 'decimals', quiz: {}, before: {}, cls: {}, solved: {}, streak: { last: 0, n: 0 }, game: null, me: null, seat: null, stars: {}, world: 'decimals', play: null });
   let S = fresh();
   const save = () => { try { localStorage.setItem('falsework-1', JSON.stringify(S)); } catch (e) { /* private mode */ } };
 
   // ---------- the daily case ----------
   const today = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) + 1; };
-  // Step of 7 through 24 creatures: everyone appears once before anyone repeats, and topics change daily.
-  const keyFor = day => KEYS[(((day * 7 + 13) % KEYS.length) + KEYS.length) % KEYS.length];
+  // Step of 11 through 42 creatures: everyone appears once before anyone repeats, and topics change daily.
+  const keyFor = day => KEYS[(((day * 11 + 17) % KEYS.length) + KEYS.length) % KEYS.length];
   const newGame = (key, day = 0) => ({ key, day, phase: 'ask', log: [], extra: 0, msg: '', mood: 'idle', seed: (day || Math.floor(Math.random() * 1e6)) });
   const score = g => g.log.length + g.extra;
   function par(key) { // fewest questions a careful detective would need, choosing the best split each time
@@ -31,7 +31,7 @@
     }
     return n;
   }
-  const chipsFor = g => { const r = F.rng(g.seed * 31 + g.log.length + g.extra), p = pool(CAST[g.key].topic).filter(i => i.text.length < 14 && !g.log.some(l => l.q === i.text));
+  const chipsFor = g => { const r = F.rng(g.seed * 31 + g.log.length + g.extra), p = pool(CAST[g.key].topic).filter(i => i.text.length < (T[CAST[g.key].topic].long || 14) && !g.log.some(l => l.q === i.text));
     return [0, 1, 2].map(() => p.splice(Math.floor(r() * p.length), 1)[0].text); };
 
   function viewPlay() {
@@ -39,8 +39,8 @@
     if (!S.game || (S.game.day && S.game.day !== day)) S.game = newGame(keyFor(day), day);
     const g = S.game, c = CAST[g.key], K = T[c.topic], n = esc(c.name);
     document.body.style.setProperty('--stage', c.stage);
-    const intro = K.kind === 'compare' ? 'Give me two numbers. I’ll tell you which is larger!' : 'Give me a sum. I’m never wrong!';
-    const head = { ask: [`Something is wrong with ${n}’s math`, g.log.length ? '' : `Ask anything. Work out ${n}’s secret rule.`], guess: [`What is ${n}’s rule?`, ''],
+    const intro = K.intro ? K.intro : K.kind === 'compare' ? 'Give me two numbers. I’ll tell you which is larger!' : 'Give me a sum. I’m never wrong!';
+    const head = { ask: [`Something is wrong with ${n}’s ${K.thing || 'math'}`, g.log.length ? '' : `Ask anything. Work out ${n}’s secret rule.`], guess: [`What is ${n}’s rule?`, ''],
       catch: [`You found it. Now catch ${n} out`, ''], done: [`Case closed`, ''] }[g.phase];
     const form = (label, btn) => `<form class="ask" id="f"><label class="sr" for="ask">${label}</label><input id="ask" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${D(K.example)}"><button class="go">${btn}</button></form>`;
     const chips = () => chipsFor(g).map(q => `<button data-act="chip" data-v="${esc(q)}">${D(q)}</button>`).join('');
@@ -50,8 +50,8 @@
     else if (g.phase === 'catch') desk = `<p>Write a new question that ${n} will get wrong.</p>` + form(`A question ${n} gets wrong`, 'Catch');
     else {
       const item = F.parse(c.topic, g.final), p = par(g.key);
-      desk = `<div class="won"><div><h2>${D(g.final)}</h2>${window.picture(c.topic, item, c.id)}</div><div class="big">${score(g)}<small>${score(g) === 1 ? 'question' : 'questions'}<br>Our detective: ${p}${g.day ? `<br>Streak: ${plural(S.streak.n, 'day')}` : ''}</small></div>
-        <div class="row"><button class="go" data-act="share">Share result</button><button data-act="next">Next case</button><a class="btn" href="#me">Test my own thinking</a></div></div>`;
+      desk = `<div class="won"><div><h2>${D(g.final)}</h2>${window.picture(c.topic, item, c.id)}</div><div class="big">${score(g)}<small>${W.row(g.stars || 1)}<br>${score(g) === 1 ? 'question' : 'questions'}<br>Our detective: ${p}${g.day ? `<br>Streak: ${plural(S.streak.n, 'day')}` : ''}</small></div>
+        <div class="row">${g.world ? '<button class="go" data-act="stage" data-v="impostor">Next: Impostor</button><button data-act="share">Share</button>' : '<button class="go" data-act="share">Share result</button>'}${g.world ? `<button data-act="world" data-v="${c.topic}">${W.land(c.topic)[0]}</button>` : '<button data-act="next">Next case</button>'}<a class="btn" href="#me">Test my own thinking</a></div></div>`;
     }
     return `<section class="game in-${g.phase}"><div class="top"><h1>${head[0]}</h1>${head[1] ? `<p>${head[1]}</p>` : ''}</div>
       <div class="who"><div class="bubble">${g.msg || intro}</div>${creature(g.key, g.mood)}</div>
@@ -61,12 +61,13 @@
   function ask(raw) {
     const g = S.game, c = CAST[g.key], item = F.parse(c.topic, raw);
     if (!item) { g.msg = `Huh? Ask me something like ${D(T[c.topic].example)}`; g.mood = 'think'; draw(); return false; }
-    const a = F.answerAs(c.topic, c.id, item), t = F.truth(c.topic, item), ok = a === t, big = a === 'equal' ? 'They’re equal!' : D(a) + '!';
+    const a = F.answerAs(c.topic, c.id, item), t = F.truth(c.topic, item), ok = a === t, big = a === 'equal' ? T[c.topic].same || 'They’re equal!' : D(a) + '!';
     if (g.log.some(l => l.q === item.text)) { g.msg = 'You asked me that already.'; g.mood = 'think'; draw(); return false; }
     if (g.phase === 'catch') {
       if (ok) { g.extra++; g.msg = `<b>${big}</b>And that’s right. My rule works there!`; g.mood = 'say'; draw(); say(`${a}. That is right, so the rule survived.`); return true; }
-      g.final = item.text; g.phase = 'done'; g.mood = 'happy'; g.msg = `Oh! I said ${D(a)}, but it’s ${t === 'equal' ? 'equal' : D(t)}. Now I see!`;
+      g.final = item.text; g.phase = 'done'; g.mood = 'happy'; g.msg = `Oh! I said ${a === 'equal' ? (c.topic === 'falling' ? 'a tie' : 'equal') : D(a)}, but it’s ${t === 'equal' ? (c.topic === 'falling' ? 'a tie' : 'equal') : D(t)}. Now I see!`;
       const s = score(g); S.solved[g.key] = Math.min(S.solved[g.key] || 99, s);
+      const p = par(g.key); g.stars = s <= p + 1 ? 3 : s <= p + 3 ? 2 : 1; W.award(c.topic, 'case', g.stars);
       if (g.day && S.streak.last !== g.day) S.streak = { last: g.day, n: S.streak.last === g.day - 1 ? S.streak.n + 1 : 1 };
       draw(); say('Case closed.'); return true;
     }
@@ -82,15 +83,6 @@
       g.msg = no ? `Nope! Then I’d have said ${D(F.answerAs(c.topic, id, F.parse(c.topic, no.q)))} to ${D(no.q)}` : 'Nope! It fits so far, but ask me more.';
     }
     draw(); say(document.querySelector('.bubble').textContent);
-  }
-
-  // ---------- all cases ----------
-  function viewCases() {
-    document.body.style.setProperty('--stage', '#86e3b8');
-    const done = KEYS.filter(k => S.solved[k]).length;
-    return `<section class="page"><h1>${done ? `${done} of ${KEYS.length} cases closed` : `${KEYS.length} creatures. ${KEYS.length} secret rules.`}</h1>
-      ${Object.keys(T).map(t => `<h2 style="margin-top:20px">${T[t].name}</h2><div class="cast">${KEYS.filter(k => CAST[k].topic === t).map(k => { const s = S.solved[k];
-        return `<button class="card${s ? '' : ' new'}" style="background:${CAST[k].stage}" data-act="open" data-v="${k}"><span>${CAST[k].name}</span><small>${s ? `Best: ${s}` : 'Unsolved'}</small>${creature(k, s ? 'happy' : 'idle')}</button>`; }).join('')}</div>`).join('')}</section>`;
   }
 
   // ---------- teachers: the creatures sit your quiz ----------
@@ -119,7 +111,7 @@
       <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="go" data-act="repair">Fix this quiz</button>${S.before[S.topic] ? '<button data-act="undo">Undo</button>' : ''}<button data-act="copy">Copy</button></div></div><div id="out">${o.out}</div></div>
       <p style="margin-top:26px"><a href="#evidence">Does it work? See our tests</a></p></section>`;
   }
-  const toAnswer = v => { const m = v.trim().replace(/[−–]/g, '-').match(/^(-?\d+)(?:\/([1-9]\d*))?$/);
+  const toAnswer = (v, k) => { if (T[k].kind === 'word') return /^[a-z]+$/i.test(v.trim()) ? v.trim().toLowerCase() : null; const m = v.trim().replace(/[−–]/g, '-').match(/^(-?\d+)(?:\/([1-9]\d*))?$/);
     if (!m) return null; const g = (a, b) => (b ? g(b, a % b) : Math.abs(a)), n = +m[1], d = +(m[2] || 1), q = g(n, d) || 1; return d / q === 1 ? String(n / q + 0) : `${n / q}/${d / q}`; };
   const STUDENTS = ['Ama', 'Bilal', 'Chen', 'Divya', 'Elif', 'Femi', 'Grace', 'Hugo', 'Ines', 'Jonas', 'Kavya', 'Leo'];
   const sampleClass = items => { const r = T[S.topic].rules.map(x => x.id);
@@ -132,7 +124,7 @@
     const cmp = T[S.topic].kind === 'compare', skipped = [], m = new Map(); let total = 0, unsure = 0;
     for (const line of text.split('\n').filter(l => l.trim())) {
       const [name, rest = ''] = line.split(/[:\t](.*)/s), raw = rest.split(',').map(x => x.trim());
-      const ans = raw.map((a, i) => !cmp ? toAnswer(a) : !items[i] ? null : /^(equal|same|=)$/i.test(a) ? 'equal' : [items[i].a, items[i].b].includes(a) ? a : null);
+      const ans = raw.map((a, i) => !cmp ? toAnswer(a, S.topic) : !items[i] ? null : /^(equal|same|=)$/i.test(a) ? 'equal' : [items[i].a, items[i].b].includes(a) ? a : null);
       if (raw.length !== items.length || ans.includes(null)) { skipped.push(name.trim()); continue; }
       const post = F.posterior(S.topic, items.map((item, i) => ({ item, ans: ans[i] })));
       const live = post.filter(p => p.p >= post[0].p / 5).map(p => p.id), key = live.slice().sort().join();
@@ -164,7 +156,7 @@
     if (v.id === 'other') return `<section class="page">${tabs}<h1>No single rule fits your answers</h1><p style="margin-top:12px">Talk through a couple of them with someone. Saying it out loud often shows what happened.</p><div class="row" style="justify-content:flex-start"><button class="go" data-act="meagain">Try again</button></div></section>`;
     return `<section class="page" style="text-align:center">${tabs}<div style="width:min(210px,50vw);margin:16px auto">${creature(key, 'happy')}</div><h1>${v.id === 'sound' ? 'You think like Sage. No wrong rule fooled you.' : `You and ${CAST[key].name} may think alike`}</h1>
       ${v.id === 'sound' ? '' : `<p style="margin:12px auto">“${D(CAST[key].rule.belief)}” Does that sound like you? It’s a common idea, and you can beat it.</p>`}
-      <div class="row" style="margin-top:20px">${v.id === 'sound' ? '<a class="btn go" href="#cases">Catch the others</a>' : `<button class="go" data-act="beat" data-v="${key}">Beat ${CAST[key].name}’s rule</button>`}<button data-act="meagain">${v.id === 'sound' ? 'Go again' : 'That’s not me'}</button></div></section>`;
+      <div class="row" style="margin-top:20px">${v.id === 'sound' ? '<a class="btn go" href="#worlds">Explore the worlds</a>' : `<button class="go" data-act="beat" data-v="${key}">Beat ${CAST[key].name}’s rule</button>`}<button data-act="meagain">${v.id === 'sound' ? 'Go again' : 'That’s not me'}</button></div></section>`;
   }
   const mine = v => { S.me.log.push({ q: F.nextItem(S.me.topic, full(S.me), bank(S.me)).text, ans: v }); draw(); };
 
@@ -181,18 +173,22 @@
   }
 
   // ---------- wiring ----------
-  const VIEWS = { play: viewPlay, cases: viewCases, teachers: viewTeachers, me: viewMe, evidence: viewEvidence };
+  const openCase = (key, world) => { S.game = { ...newGame(key), world }; S.world = CAST[key].topic; go('play'); };
+  const W = window.Worlds({ F, T, CAST, KEYS, D, esc, plural, pool, creature, say, openCase, state: () => S, draw: () => draw(), go: h => go(h), view: () => view() });
+  const VIEWS = { ...W.views, play: viewPlay, teachers: viewTeachers, me: viewMe, evidence: viewEvidence };
   const view = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'play'; };
   function draw() {
     const open = [...document.querySelectorAll('details[open]')].map(d => d.id);
     app.innerHTML = VIEWS[view()]();
+    document.body.classList.toggle('dark', ['worlds', 'cases'].includes(view()));
     open.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
-    document.querySelectorAll('nav a').forEach(a => (a.hash.slice(1) === view() ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('nav a').forEach(a => (a.hash.slice(1) === ({ world: 'worlds', stage: 'worlds', cases: 'worlds' }[view()] || (view() === 'play' && S.game.world ? 'worlds' : view())) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     save();
   }
   const go = h => { if (view() === h) { draw(); scrollTo(0, 0); } else location.hash = h; };
   const copy = async (text, b) => { const was = b.textContent; try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; } catch (e) { b.textContent = 'Copy blocked'; } setTimeout(() => { b.textContent = was; }, 1600); };
   const ACT = {
+    ...W.acts,
     chip: b => ask(b.dataset.v),
     guess() { S.game.phase = 'guess'; S.game.mood = 'think'; S.game.msg = 'You think you know my rule?'; draw(); },
     back() { S.game.phase = 'ask'; S.game.mood = 'idle'; S.game.msg = 'Go on, ask me another.'; draw(); },
@@ -200,7 +196,7 @@
     share(b) { const g = S.game, c = CAST[g.key];
       copy(`Falsework${g.day ? ` #${g.day}` : ''}: I caught ${c.name} in ${plural(score(g), 'question')}\n${g.log.map(l => (l.ok ? '🟩' : '🟥')).join('')}${'⬛'.repeat(g.extra)}🔎`, b); },
     next() { const left = KEYS.filter(k => !S.solved[k] && k !== S.game.key), from = left.length ? left : KEYS.filter(k => k !== S.game.key); S.game = newGame(from[Math.floor(Math.random() * from.length)]); draw(); scrollTo(0, 0); },
-    open(b) { S.game = newGame(b.dataset.v); go('play'); }, beat(b) { S.me = null; S.game = newGame(b.dataset.v); go('play'); },
+    open(b) { openCase(b.dataset.v, true); }, beat(b) { S.me = null; S.game = newGame(b.dataset.v); go('play'); },
     topic(b) { S.topic = b.dataset.v; S.seat = null; draw(); }, seat(b) { S.seat = b.dataset.v; draw(); },
     repair(b) { const items = itemsOf(quizText()); if (!items.length) return; const f = F.repair(S.topic, items);
       if (!f.changed.length) { b.textContent = 'Already good'; return; }
@@ -212,8 +208,9 @@
   app.addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b) ACT[b.dataset.act](b); });
   app.addEventListener('submit', e => {
     e.preventDefault();
-    if (e.target.id === 'mf') { const v = toAnswer(document.getElementById('mine').value);
-      if (v === null) { document.getElementById('merr').textContent = 'Type a number, like 12 or −5.'; return; } mine(v); document.getElementById('mine')?.focus(); return; }
+    if (e.target.id === 'mf') { const v = toAnswer(document.getElementById('mine').value, S.me.topic);
+      if (v === null) { document.getElementById('merr').textContent = T[S.me.topic].kind === 'word' ? 'Type one word.' : 'Type a number, like 12 or −5.'; return; } mine(v); document.getElementById('mine')?.focus(); return; }
+    if (e.target.id === 'wf') { const w = document.getElementById('wq').value, good = W.ask(w), n = document.getElementById('wq'); if (n) { if (!good) n.value = w; n.focus(); } return; }
     const raw = document.getElementById('ask').value, ok = ask(raw), i = document.getElementById('ask');
     if (i) { if (!ok) i.value = raw; i.focus(); }
   });

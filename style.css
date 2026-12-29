@@ -96,3 +96,36 @@ details{margin-top:18px;background:#fff;border-radius:18px;padding:4px 18px}summ
 @media(max-width:820px){.game.in-done .who,.game.in-guess .who{width:min(34vw,16vh);margin-top:76px}.game.in-done .clues{display:none}.game.in-done .big{font-size:56px}.suspects{gap:9px}.suspects button{min-height:46px;font-size:16px;padding:8px 16px}textarea#quiz{height:200px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:821px) and (max-height:760px){.who{width:32vh;margin-top:92px}.game.in-guess .who{width:27vh}.game.in-done .who{width:20vh;margin-top:76px}}
+
+/* worlds */
+.night{color:#fff}.night>p{font-size:19px}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.isle{position:relative;display:block;height:clamp(132px,19.5vh,200px);padding:0;overflow:hidden;border-radius:26px;border-color:#fff;box-shadow:none;color:#1c1633;transition:transform .15s}
+.isle:hover{transform:translateY(-5px)}
+.land{position:absolute;inset:0;width:100%;height:100%}
+.isle .face{position:absolute;right:7%;bottom:-16px;width:33%;max-width:112px;z-index:1;transition:transform .2s}.isle:hover .face{transform:translateY(-10px)}
+.sign{position:absolute;left:12px;bottom:12px;z-index:2;background:#fff;border-radius:14px;padding:7px 14px;text-align:left}.sign b{display:block;font-size:19px}.sign small{font-size:14px;font-weight:500}
+.tag{position:absolute;left:12px;top:12px;background:#1c1633;color:#fff;border-radius:99px;padding:4px 12px;font-size:15px}
+.back{padding-left:0}.back::before{content:"←";margin-right:8px}
+.path{list-style:none;margin:20px 0 34px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.path li{display:grid;gap:10px;justify-items:center}.path li:nth-child(even){margin-top:34px}
+.path button{width:100%;flex-direction:column;gap:6px;padding:16px 10px;border-radius:24px;min-height:138px}
+.path b{font-size:34px;line-height:1}.path span{font-size:20px}.path small{display:block;font-size:14px;font-weight:500;margin-top:3px}
+.stars{display:inline-flex;gap:3px}.stars svg{width:28px}.end{display:grid;gap:14px;justify-items:center}.end .stars svg{width:54px;animation:pop .4s ease-out backwards}.end .stars svg:nth-child(2){animation-delay:.15s}.end .stars svg:nth-child(3){animation-delay:.3s}
+.oops:empty{display:none}.oops{color:var(--pen);margin-top:8px}.hint{text-align:center}
+.pic-box{margin:14px auto 12px}.pic-box p{margin-bottom:0}
+.trio{grid-column:1/-1;grid-row:2;align-self:end;justify-self:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,5vw,70px);width:min(100%,860px);padding-top:92px}
+.bot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.bot .mon{width:min(100%,25vh)}
+.bot .bubble{bottom:calc(100% + 4px);max-width:100%;padding:8px 14px;font-size:17px}.bot .bubble b{font-size:clamp(18px,2.6vw,32px)}
+.bot button{position:absolute;bottom:12px;min-height:44px;padding:6px 18px}.bot.out .mon{opacity:.4}
+.in-trio table{margin-top:14px}.in-trio td{font-size:17px;border:0;border-top:1px solid var(--line)}.in-trio .scroll{max-height:128px;overflow-y:auto}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cards button{min-height:96px;font-size:clamp(18px,2.4vw,28px)}
+.crown{position:absolute;left:50%;top:-6%;width:46%;translate:-50% -40%;z-index:2}.boss .bubble{bottom:calc(100% + 46px)}.boss .who{margin-top:150px;width:min(100%,33vh,320px)}
+.hearts{position:absolute;right:calc(100% + 10px);bottom:30px;display:grid;gap:8px}.hearts svg{width:46px}
+@media(max-width:820px){.map{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.isle{height:150px}.isle .face{bottom:auto;top:8px;width:38%}.sign{left:8px;right:8px;bottom:8px;padding:6px 10px}.sign b{font-size:16px}.tag{left:8px;top:8px}
+ .path{grid-template-columns:minmax(0,1fr);gap:10px}.path li,.path li:nth-child(even){margin:0;grid-template-columns:minmax(0,1fr) auto;align-items:center}.path button{flex-direction:row;justify-content:flex-start;gap:16px;min-height:64px;padding:8px 18px;text-align:left}
+ .boss .who,.game.in-guess.boss .who{margin-top:138px;width:min(36vw,18vh)}.trio{grid-row:2;gap:8px}.bot .bubble{font-size:14px;padding:6px 8px}.cards button{min-height:70px;padding:8px}.cards{gap:9px}}
+@media(min-width:821px) and (max-height:760px){.boss .who{width:26vh;margin-top:136px}.game.in-guess.boss .who{width:22vh}}
+.pbars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 14px;align-items:center;max-width:560px}.pbars i{height:26px;border-radius:7px}
+body.dark header{color:#fff}body.dark nav a[aria-current]{background:#fff;color:#1c1633}
+.game.in-done .bubble b{font-size:30px}
